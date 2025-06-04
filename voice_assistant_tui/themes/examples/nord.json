@@ -1,0 +1,45 @@
+{
+  "name": "nord",
+  "description": "Nord theme - Arctic, north-bluish clean and elegant",
+  "colors": {
+    "primary_bg": "#2e3440",
+    "secondary_bg": "#3b4252",
+    "surface_bg": "#434c5e",
+    "panel_bg": "#4c566a",
+    "primary_text": "#eceff4",
+    "secondary_text": "#e5e9f0",
+    "muted_text": "#d8dee9",
+    "primary_accent": "#5e81ac",
+    "secondary_accent": "#81a1c1",
+    "success_color": "#a3be8c",
+    "warning_color": "#ebcb8b",
+    "error_color": "#bf616a",
+    "user_message_bg": "#5e81ac",
+    "ai_message_bg": "#a3be8c",
+    "message_border": "#4c566a",
+    "input_bg": "#3b4252",
+    "input_border": "#5e81ac",
+    "input_border_focus": "#81a1c1",
+    "status_bg": "#2e3440",
+    "status_border": "#4c566a"
+  },
+  "spacing": {
+    "message_padding": "1 2",
+    "message_margin": "0 0 1 0",
+    "input_padding": "1 2",
+    "input_margin": "0 1",
+    "input_height": "3",
+    "status_padding": "0 2",
+    "status_height": "3",
+    "container_padding": "1",
+    "panel_padding": "2"
+  },
+  "typography": {
+    "message_text_style": "none",
+    "user_message_text_style": "bold",
+    "ai_message_text_style": "none",
+    "status_text_style": "none",
+    "mode_text_style": "bold",
+    "accent_text_style": "bold"
+  }
+}
