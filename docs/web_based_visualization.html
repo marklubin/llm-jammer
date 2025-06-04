@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>voice ai assistant • demo screens</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --lime:#6aaa00;   /* dark neon lime */
+  --fuchsia:#b3218f;/* dark neon pink */
+  --cyan:#0088a8;   /* dark cyan */
+  --amber:#c98e2b;  /* warm amber */
+  --canvas:#d5d5d7; /* mid-light grey */
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  background:var(--canvas);
+  color:#111318;
+  font-family:"ibm plex sans",sans-serif;
+  height:100vh;display:flex;flex-direction:column;
+}
+.code{font-family:"ibm plex mono",monospace;font-size:.9rem;}
+
+/* nav bar */
+.nav{background:var(--cyan);display:flex;gap:.8rem;padding:.4rem 1rem;font-size:.9rem;}
+.nav a{color:#111318;text-decoration:none;}
+.nav a.active{font-weight:600;text-decoration:underline;}
+
+/* status bar */
+#status-bar{background:var(--cyan);padding:.3rem 1rem;font-size:.8rem;color:#111318;white-space:nowrap;}
+#status-bar span{margin-right:.6rem;}
+#status-bar span::after{content:"|";margin-left:.6rem;}
+#status-bar span:last-child::after{content:"";}
+
+/* screen wrapper */
+.screen{flex:1;display:none;position:relative;}
+.screen.active{display:flex;flex-direction:column;}
+.panel{border:1px solid var(--cyan);box-shadow:0 0 4px var(--fuchsia) inset;background:#ffffff;flex:1;overflow:auto;padding:1rem;}
+
+input[type="text"],input[type="password"]{padding:.4rem;width:100%;margin-top:.6rem;border:1px solid var(--amber);background:#fff;color:#111318;}
+
+/* overlay palette */
+#palette-pop{position:absolute;top:20%;left:50%;transform:translateX(-50%);width:60%;background:#fafafa;border:2px solid var(--cyan);box-shadow:0 0 6px var(--fuchsia) inset;padding:1rem;display:none;z-index:5;}
+#palette-pop.active{display:block;}
+#palette-pop input{width:100%;padding:.4rem;border:none;border-bottom:1px solid var(--amber);background:transparent;}
+#palette-pop ul{list-style:none;margin-top:.6rem;max-height:10rem;overflow:auto;}
+#palette-pop li{padding:.25rem .4rem;}
+#palette-pop li.active{background:var(--lime);color:#fff;}
+
+/* voice hud */
+#voice-hud{position:absolute;top:1.5rem;left:50%;transform:translateX(-50%);padding:.3rem 1.4rem;background:var(--amber);color:#111318;display:none;border:1px solid var(--fuchsia);} 
+#voice-hud.active{display:block;}
+
+</style>
+</head>
+<body>
+  <!-- top nav -->
+  <nav class="nav code" id="nav">
+    <a href="#" data-target="chat" class="active">chat</a>
+    <a href="#" data-target="settings">settings</a>
+    <a href="#" data-target="logs">logs</a>
+    <a href="#" data-target="superuser">sysop</a>
+    <a href="#" data-target="shell">shell</a>
+  </nav>
+
+  <!-- screens -->
+  <section id="chat" class="screen active code">
+    <div class="panel">
+      assistant: good morning mark what can i do<br/>
+      user: what did i ask yesterday<br/>
+      assistant: you asked about a push to talk hotkey
+    </div>
+    <!-- chat input -->
+    <div style="padding:0 .8rem 1rem .8rem;width:100%;"><input type="text" placeholder="type and press enter"/></div>
+
+    <!-- palette overlay example -->
+    <div id="palette-pop" class="code active"> <!-- left active for demo -->
+      <input placeholder="search actions" value="re"/>
+      <ul>
+        <li class="active">restart stt</li>
+        <li>reload config</li>
+        <li>reset session</li>
+      </ul>
+    </div>
+
+    <!-- voice hud overlay example -->
+    <div id="voice-hud" class="code active">listening… release space to send</div>
+  </section>
+
+  <section id="settings" class="screen code">
+    <div class="panel">
+      provider url <input type="text" value="https://api.openai.com"/>
+      api key <input type="password" value="sk-••••••"/>
+      tts enabled <input type="text" value="true"/>
+    </div>
+  </section>
+
+  <section id="logs" class="screen code">
+    <div class="panel">
+      2025‑06‑02 09:14 assistant: pasted summary<br/>
+      2025‑06‑02 09:13 user: recall yesterday
+    </div>
+  </section>
+
+  <section id="superuser" class="screen code">
+    <div class="panel">
+      [x] restart stt<br/>[ ] restart tts<br/>[ ] reload config
+    </div>
+  </section>
+
+  <section id="shell" class="screen code">
+    <div class="panel">
+      mark@host ~ $ ls -1<br/>readme.md<br/>app.py<br/>notes.txt
+    </div>
+  </section>
+
+  <!-- bottom status bar -->
+  <div id="status-bar" class="code">
+    <span><esc> (command mode)</span>
+    <span><ctrl+p> (palette)</span>
+    <span><f3> (logs)</span>
+    <span><f4> (settings)</span>
+    <span><f10> (sysop)</span>
+    <span><!> (shell)</span>
+    <span><v> (voice)</span>
+    <span><space> (push to talk)</span>
+  </div>
+
+<script>
+const nav=document.getElementById('nav');
+nav.addEventListener('click',e=>{
+  if(e.target.tagName!=='A')return;
+  e.preventDefault();
+  const t=e.target.dataset.target;
+  [...document.querySelectorAll('.nav a')].forEach(a=>a.classList.toggle('active',a.dataset.target===t));
+  [...document.querySelectorAll('.screen')].forEach(s=>s.classList.toggle('active',s.id===t));
+});
+</script>
+</body>
+</html>
+
