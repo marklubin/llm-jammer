@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Letta Chat</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #6366f1;
+            --primary-dark: #4f46e5;
+            --bg-color: #0f0f0f;
+            --surface-color: #1a1a1a;
+            --surface-light: #2a2a2a;
+            --text-color: #ffffff;
+            --text-muted: #888888;
+            --border-color: #333333;
+            --user-bubble: #6366f1;
+            --agent-bubble: #2a2a2a;
+            --error-color: #ef4444;
+            --success-color: #22c55e;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background-color: var(--surface-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--text-color);
+            padding: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .icon-btn:hover {
+            background-color: var(--surface-light);
+        }
+
+        /* Agent Selector */
+        .agent-selector {
+            padding: 12px 16px;
+            background-color: var(--surface-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .agent-selector select {
+            width: 100%;
+            padding: 10px 12px;
+            background-color: var(--surface-light);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .agent-selector select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        /* Chat Container */
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 15px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background-color: var(--user-bubble);
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.agent {
+            align-self: flex-start;
+            background-color: var(--agent-bubble);
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.system {
+            align-self: center;
+            background-color: transparent;
+            color: var(--text-muted);
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .message.error {
+            align-self: center;
+            background-color: rgba(239, 68, 68, 0.2);
+            color: var(--error-color);
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 12px 16px;
+            align-self: flex-start;
+            background-color: var(--agent-bubble);
+            border-radius: 16px;
+            border-bottom-left-radius: 4px;
+        }
+
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background-color: var(--text-muted);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out;
+        }
+
+        .typing-indicator span:nth-child(1) { animation-delay: 0s; }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-6px); }
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: 12px 16px;
+            background-color: var(--surface-color);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+        }
+
+        .input-wrapper textarea {
+            flex: 1;
+            padding: 12px 16px;
+            background-color: var(--surface-light);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            font-size: 15px;
+            resize: none;
+            max-height: 120px;
+            font-family: inherit;
+        }
+
+        .input-wrapper textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .input-wrapper textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        .send-btn {
+            width: 44px;
+            height: 44px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .send-btn:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .send-btn:disabled {
+            background-color: var(--surface-light);
+            cursor: not-allowed;
+        }
+
+        /* Settings Panel */
+        .settings-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 20px;
+        }
+
+        .settings-overlay.active {
+            display: flex;
+        }
+
+        .settings-panel {
+            background-color: var(--surface-color);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .settings-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .settings-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .settings-body {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 14px;
+            background-color: var(--surface-light);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .form-group input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-group small {
+            display: block;
+            margin-top: 6px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .settings-footer {
+            padding: 16px 20px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background-color: var(--surface-light);
+            color: var(--text-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--border-color);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            background-color: var(--surface-light);
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--text-muted);
+        }
+
+        .status-dot.connected {
+            background-color: var(--success-color);
+        }
+
+        .status-dot.error {
+            background-color: var(--error-color);
+        }
+
+        /* Empty State */
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .empty-state h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: var(--text-color);
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            max-width: 280px;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <h1>Letta Chat</h1>
+            <div class="header-actions">
+                <button class="icon-btn" id="clearChatBtn" title="Clear chat">
+                    🗑️
+                </button>
+                <button class="icon-btn" id="settingsBtn" title="Settings">
+                    ⚙️
+                </button>
+            </div>
+        </header>
+
+        <!-- Agent Selector -->
+        <div class="agent-selector">
+            <select id="agentSelect">
+                <option value="">Select an agent...</option>
+            </select>
+        </div>
+
+        <!-- Chat Container -->
+        <div class="chat-container" id="chatContainer">
+            <div class="empty-state" id="emptyState">
+                <div class="empty-state-icon">💬</div>
+                <h3>Welcome to Letta Chat</h3>
+                <p>Configure your API settings and select an agent to start chatting.</p>
+            </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="input-area">
+            <div class="input-wrapper">
+                <textarea
+                    id="messageInput"
+                    placeholder="Type a message..."
+                    rows="1"
+                    disabled
+                ></textarea>
+                <button class="send-btn" id="sendBtn" disabled>
+                    ➤
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Overlay -->
+    <div class="settings-overlay" id="settingsOverlay">
+        <div class="settings-panel">
+            <div class="settings-header">
+                <h2>Settings</h2>
+                <button class="icon-btn" id="closeSettingsBtn">✕</button>
+            </div>
+            <div class="settings-body">
+                <div class="status-indicator">
+                    <span class="status-dot" id="statusDot"></span>
+                    <span id="statusText">Not configured</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="endpointInput">API Endpoint</label>
+                    <input
+                        type="url"
+                        id="endpointInput"
+                        placeholder="https://api.letta.com"
+                        value="https://api.letta.com"
+                    >
+                    <small>Use https://api.letta.com for Letta Cloud or your self-hosted server URL</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="apiKeyInput">API Key</label>
+                    <input
+                        type="password"
+                        id="apiKeyInput"
+                        placeholder="Enter your API key"
+                    >
+                    <small>Your Letta Cloud API key or server password</small>
+                </div>
+            </div>
+            <div class="settings-footer">
+                <button class="btn btn-secondary" id="cancelSettingsBtn">Cancel</button>
+                <button class="btn btn-primary" id="saveSettingsBtn">Save & Connect</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        const state = {
+            endpoint: localStorage.getItem('letta_endpoint') || 'https://api.letta.com',
+            apiKey: localStorage.getItem('letta_apiKey') || '',
+            agentId: localStorage.getItem('letta_agentId') || '',
+            agents: [],
+            messages: [],
+            isLoading: false,
+            isConnected: false
+        };
+
+        // DOM Elements
+        const elements = {
+            settingsBtn: document.getElementById('settingsBtn'),
+            clearChatBtn: document.getElementById('clearChatBtn'),
+            settingsOverlay: document.getElementById('settingsOverlay'),
+            closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+            cancelSettingsBtn: document.getElementById('cancelSettingsBtn'),
+            saveSettingsBtn: document.getElementById('saveSettingsBtn'),
+            endpointInput: document.getElementById('endpointInput'),
+            apiKeyInput: document.getElementById('apiKeyInput'),
+            statusDot: document.getElementById('statusDot'),
+            statusText: document.getElementById('statusText'),
+            agentSelect: document.getElementById('agentSelect'),
+            chatContainer: document.getElementById('chatContainer'),
+            emptyState: document.getElementById('emptyState'),
+            messageInput: document.getElementById('messageInput'),
+            sendBtn: document.getElementById('sendBtn')
+        };
+
+        // API Functions
+        async function fetchAgents() {
+            const url = `${state.endpoint}/v1/agents/`;
+            const headers = {
+                'Content-Type': 'application/json'
+            };
+
+            if (state.apiKey) {
+                headers['Authorization'] = `Bearer ${state.apiKey}`;
+            }
+
+            const response = await fetch(url, { headers });
+
+            if (!response.ok) {
+                throw new Error(`Failed to fetch agents: ${response.status}`);
+            }
+
+            return await response.json();
+        }
+
+        async function sendMessage(agentId, content) {
+            const url = `${state.endpoint}/v1/agents/${agentId}/messages`;
+            const headers = {
+                'Content-Type': 'application/json'
+            };
+
+            if (state.apiKey) {
+                headers['Authorization'] = `Bearer ${state.apiKey}`;
+            }
+
+            const response = await fetch(url, {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({
+                    messages: [{
+                        role: 'user',
+                        content: content
+                    }]
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`Failed to send message: ${response.status}`);
+            }
+
+            return await response.json();
+        }
+
+        // UI Functions
+        function openSettings() {
+            elements.endpointInput.value = state.endpoint;
+            elements.apiKeyInput.value = state.apiKey;
+            elements.settingsOverlay.classList.add('active');
+        }
+
+        function closeSettings() {
+            elements.settingsOverlay.classList.remove('active');
+        }
+
+        function updateStatus(connected, text) {
+            state.isConnected = connected;
+            elements.statusDot.className = 'status-dot' + (connected ? ' connected' : (text.includes('Error') ? ' error' : ''));
+            elements.statusText.textContent = text;
+        }
+
+        function updateAgentDropdown() {
+            elements.agentSelect.innerHTML = '<option value="">Select an agent...</option>';
+
+            state.agents.forEach(agent => {
+                const option = document.createElement('option');
+                option.value = agent.id;
+                option.textContent = agent.name || agent.id;
+                if (agent.id === state.agentId) {
+                    option.selected = true;
+                }
+                elements.agentSelect.appendChild(option);
+            });
+        }
+
+        function updateInputState() {
+            const canSend = state.isConnected && state.agentId && !state.isLoading;
+            elements.messageInput.disabled = !canSend;
+            elements.sendBtn.disabled = !canSend || !elements.messageInput.value.trim();
+        }
+
+        function addMessage(type, content) {
+            // Hide empty state
+            elements.emptyState.style.display = 'none';
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.textContent = content;
+            elements.chatContainer.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        function showTypingIndicator() {
+            const indicator = document.createElement('div');
+            indicator.className = 'typing-indicator';
+            indicator.id = 'typingIndicator';
+            indicator.innerHTML = '<span></span><span></span><span></span>';
+            elements.chatContainer.appendChild(indicator);
+            scrollToBottom();
+        }
+
+        function hideTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+
+        function scrollToBottom() {
+            elements.chatContainer.scrollTop = elements.chatContainer.scrollHeight;
+        }
+
+        function clearChat() {
+            state.messages = [];
+            elements.chatContainer.innerHTML = '';
+            elements.emptyState.style.display = 'flex';
+            elements.chatContainer.appendChild(elements.emptyState);
+        }
+
+        function extractAgentResponse(response) {
+            // The Letta API returns messages in various formats
+            // Look for assistant messages or send_message tool calls
+            if (Array.isArray(response)) {
+                for (const item of response) {
+                    // Check for assistant_message type
+                    if (item.message_type === 'assistant_message' && item.content) {
+                        return item.content;
+                    }
+                    // Check for tool call with send_message
+                    if (item.message_type === 'tool_call_message' &&
+                        item.tool_call?.name === 'send_message' &&
+                        item.tool_call?.arguments) {
+                        try {
+                            const args = typeof item.tool_call.arguments === 'string'
+                                ? JSON.parse(item.tool_call.arguments)
+                                : item.tool_call.arguments;
+                            if (args.message) {
+                                return args.message;
+                            }
+                        } catch (e) {
+                            console.error('Failed to parse tool call arguments:', e);
+                        }
+                    }
+                }
+            }
+
+            // Fallback: try to find any content
+            if (response.messages) {
+                return extractAgentResponse(response.messages);
+            }
+
+            return null;
+        }
+
+        // Auto-resize textarea
+        function autoResizeTextarea() {
+            elements.messageInput.style.height = 'auto';
+            elements.messageInput.style.height = Math.min(elements.messageInput.scrollHeight, 120) + 'px';
+        }
+
+        // Event Handlers
+        async function handleSaveSettings() {
+            const endpoint = elements.endpointInput.value.trim().replace(/\/$/, '');
+            const apiKey = elements.apiKeyInput.value.trim();
+
+            if (!endpoint) {
+                alert('Please enter an API endpoint');
+                return;
+            }
+
+            state.endpoint = endpoint;
+            state.apiKey = apiKey;
+
+            localStorage.setItem('letta_endpoint', endpoint);
+            localStorage.setItem('letta_apiKey', apiKey);
+
+            updateStatus(false, 'Connecting...');
+
+            try {
+                const agents = await fetchAgents();
+                state.agents = agents;
+                updateAgentDropdown();
+                updateStatus(true, `Connected - ${agents.length} agent(s) found`);
+                closeSettings();
+            } catch (error) {
+                console.error('Connection error:', error);
+                updateStatus(false, `Error: ${error.message}`);
+            }
+
+            updateInputState();
+        }
+
+        async function handleSendMessage() {
+            const content = elements.messageInput.value.trim();
+            if (!content || !state.agentId || state.isLoading) return;
+
+            // Add user message
+            addMessage('user', content);
+            state.messages.push({ role: 'user', content });
+
+            // Clear input
+            elements.messageInput.value = '';
+            autoResizeTextarea();
+
+            // Show loading state
+            state.isLoading = true;
+            updateInputState();
+            showTypingIndicator();
+
+            try {
+                const response = await sendMessage(state.agentId, content);
+                hideTypingIndicator();
+
+                const agentMessage = extractAgentResponse(response);
+                if (agentMessage) {
+                    addMessage('agent', agentMessage);
+                    state.messages.push({ role: 'agent', content: agentMessage });
+                } else {
+                    addMessage('system', 'Agent responded but no message content was found');
+                    console.log('Full response:', response);
+                }
+            } catch (error) {
+                hideTypingIndicator();
+                addMessage('error', `Error: ${error.message}`);
+                console.error('Send error:', error);
+            }
+
+            state.isLoading = false;
+            updateInputState();
+        }
+
+        function handleAgentChange(e) {
+            state.agentId = e.target.value;
+            localStorage.setItem('letta_agentId', state.agentId);
+            updateInputState();
+
+            if (state.agentId) {
+                elements.messageInput.focus();
+            }
+        }
+
+        // Event Listeners
+        elements.settingsBtn.addEventListener('click', openSettings);
+        elements.closeSettingsBtn.addEventListener('click', closeSettings);
+        elements.cancelSettingsBtn.addEventListener('click', closeSettings);
+        elements.saveSettingsBtn.addEventListener('click', handleSaveSettings);
+        elements.clearChatBtn.addEventListener('click', clearChat);
+        elements.agentSelect.addEventListener('change', handleAgentChange);
+
+        elements.sendBtn.addEventListener('click', handleSendMessage);
+        elements.messageInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSendMessage();
+            }
+        });
+        elements.messageInput.addEventListener('input', () => {
+            autoResizeTextarea();
+            updateInputState();
+        });
+
+        elements.settingsOverlay.addEventListener('click', (e) => {
+            if (e.target === elements.settingsOverlay) {
+                closeSettings();
+            }
+        });
+
+        // Initialize
+        async function init() {
+            // Restore saved settings
+            elements.endpointInput.value = state.endpoint;
+            elements.apiKeyInput.value = state.apiKey;
+
+            // Try to connect if we have settings
+            if (state.endpoint && state.apiKey) {
+                updateStatus(false, 'Connecting...');
+                try {
+                    const agents = await fetchAgents();
+                    state.agents = agents;
+                    updateAgentDropdown();
+                    updateStatus(true, `Connected - ${agents.length} agent(s) found`);
+                } catch (error) {
+                    console.error('Initial connection error:', error);
+                    updateStatus(false, 'Not connected - check settings');
+                }
+            }
+
+            updateInputState();
+        }
+
+        init();
+    </script>
+</body>
+</html>
